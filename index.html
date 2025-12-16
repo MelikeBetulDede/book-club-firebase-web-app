@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kitap Kulübü</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap 5 -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
+
+  <style>
+    body {
+      background-color: #f3eee5;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .card-shadow {
+      box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.08);
+    }
+
+    .current-book-cover {
+      max-width: 180px;
+      border-radius: 0.5rem;
+      object-fit: cover;
+    }
+
+    /* Tema sınıfları */
+    body.theme-brown {
+      background-color: #f3eee5;
+    }
+    body.theme-brown .card {
+      background-color: #fffaf3;
+    }
+    body.theme-brown .navbar {
+      background-color: #5b3b1f !important;
+    }
+
+    body.theme-light {
+      background-color: #f8f9fa;
+    }
+    body.theme-light .navbar {
+      background-color: #343a40 !important;
+    }
+
+    body.theme-dark {
+      background-color: #121212;
+      color: #f1f1f1;
+    }
+    body.theme-dark .card {
+      background-color: #1f1f1f;
+      color: #f1f1f1;
+    }
+    body.theme-dark .navbar {
+      background-color: #000000 !important;
+    }
+  </style>
+</head>
+<body class="theme-brown">
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark mb-4">
+
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#">📚 Kitap Kulübü</a>
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#navbarNav"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link active" href="#" data-view="home">Ana Sayfa</a>
+          </li>
+          <li class="nav-item">
+            <!-- Giriş yapmadan görünmesin -->
+            <a class="nav-link" href="#" data-view="profile" id="navProfileLink" style="display:none;">
+              Profilim
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#" data-view="about">Hakkında / Kulüp</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#" data-view="admin" id="adminNavLink" style="display:none;">
+              Yönetim
+            </a>
+          </li>
+        </ul>
+
+        <!-- Tema seçici -->
+        <select id="themeSelect" class="form-select form-select-sm me-3" style="width:auto;">
+          <option value="brown">Kitap (Kahverengi)</option>
+          <option value="light">Açık Tema</option>
+          <option value="dark">Koyu Tema</option>
+        </select>
+
+        <!-- GENEL ARAMA (NAVBAR) - Giriş yapmadan gizli -->
+        <form class="d-flex me-3 d-none" id="globalSearchForm" role="search">
+          <input
+            id="globalSearchInput"
+            class="form-control form-control-sm me-2"
+            type="search"
+            placeholder="Kitap / yazar / kullanıcı"
+          >
+          <button class="btn btn-sm btn-outline-light" id="btnGlobalSearch">
+            Ara
+          </button>
+        </form>
+
+        <span class="navbar-text text-light small">
+          Kullanıcı: <span id="navUserText">Giriş yapılmadı</span>
+        </span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mb-5">
+    <div class="row g-3">
+      <!-- SOL SÜTUN: Giriş / Profil kartları -->
+      <div class="col-12 col-lg-4">
+        <!-- AUTH CARD -->
+        <div class="card mb-3 card-shadow" id="authCard">
+          <div class="card-body">
+            <h5 class="card-title mb-3">Hesap</h5>
+
+            <!-- Sekmeler (Yönetici sekmesi yok) -->
+            <div class="d-flex mb-3">
+              <button id="tabLogin" class="btn btn-sm">Giriş</button>
+              <button id="tabRegister" class="btn btn-sm btn-outline-dark me-2">Kayıt Ol</button>
+            </div>
+
+            <!-- GİRİŞ FORMU -->
+            <div id="loginForm">
+              <div class="mb-2">
+                <label class="form-label">Email</label>
+                <input id="email" type="email" class="form-control" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Şifre</label>
+                <input id="password" type="password" class="form-control" />
+              </div>
+              <div class="d-grid gap-2">
+                <button id="btnLogin" class="btn btn-primary">Giriş Yap</button>
+              </div>
+            </div>
+
+            <!-- KAYIT FORMU -->
+            <div id="registerForm" class="d-none">
+              <div class="mb-2">
+                <label class="form-label">Kullanıcı adı</label>
+                <input id="registerUsername" type="text" class="form-control" />
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Email</label>
+                <input id="regEmail" type="email" class="form-control" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Şifre</label>
+                <input id="regPassword" type="password" class="form-control" />
+                <div class="form-text">
+                  En az 8 karakter, bir büyük harf, bir sayı ve bir özel karakter içermeli.
+                </div>
+              </div>
+              <div class="d-grid gap-2">
+                <button id="btnRegister" class="btn btn-outline-secondary">
+                  Kayıt Ol
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROFİL ÖZET KARTI -->
+        <div class="card mb-3 card-shadow d-none" id="profileCard">
+          <div class="card-body">
+            <h5 class="card-title">Profil</h5>
+            <p class="mb-1"><strong id="profileName"></strong></p>
+            <p class="mb-1 small text-muted">
+              <span id="profileEmail"></span>
+            </p>
+            <p class="mb-2 small text-muted">
+              Kulübe katılım: <span id="profileJoinDate"></span>
+            </p>
+
+            <div class="d-grid gap-2 mb-2">
+              <button id="btnToggleProfileEdit" class="btn btn-sm btn-outline-secondary">
+                Profilimi Düzenle
+              </button>
+            </div>
+
+            <div id="profileEditSection" class="card card-shadow mb-3 d-none">
+              <div class="card-body">
+                <h6 class="card-title">Profil Düzenle</h6>
+                <div class="mb-2">
+                  <label class="form-label">Kullanıcı adı</label>
+                  <input id="editUsername" type="text" class="form-control form-control-sm" />
+                </div>
+                <button id="btnSaveProfile" class="btn btn-primary btn-sm mb-2">
+                  Profili Kaydet
+                </button>
+                <hr>
+                <h6 class="card-subtitle mb-2">Şifre Değiştir</h6>
+                <p class="small text-muted">
+                  Şifre değiştirmek için email adresine sıfırlama bağlantısı gönderilir.
+                </p>
+                <button id="btnSendPasswordReset" class="btn btn-outline-danger btn-sm">
+                  Şifre Sıfırlama Maili Gönder
+                </button>
+              </div>
+            </div>
+
+            <div class="d-grid gap-2">
+              <button id="btnLogout" class="btn btn-outline-dark btn-sm">
+                Çıkış Yap
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SAĞ SÜTUN: SAYFA GÖRÜNÜMLERİ -->
+      <div class="col-12 col-lg-8">
+        <!-- ANA SAYFA -->
+        <div id="view-home">
+          <div class="card mb-3 card-shadow">
+            <div class="card-body">
+              <h4 class="card-title mb-2">Kulübün Şu Anki Kitabı</h4>
+              <p id="homeIntroText" class="text-muted small mb-3"></p>
+              <div class="row g-3 align-items-start">
+                <div class="col-12 col-md-4 text-center">
+                  <img
+                    id="currentBookCover"
+                    class="current-book-cover img-fluid"
+                    src=""
+                    alt="Kapak yok"
+                  >
+                </div>
+                <div class="col-12 col-md-8">
+                  <h5 id="currentBookTitle">Şu anda bir kulüp kitabı seçilmedi.</h5>
+                  <p class="mb-1" id="currentBookAuthor"></p>
+                  <p class="mb-1" id="currentBookPages"></p>
+                  <p class="mb-1" id="currentBookPublishDate"></p>
+                  <p class="mb-1" id="currentBookGenre"></p>
+                  <p class="mb-2" id="currentBookDescription"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ortak okuyanların ilerlemesi -->
+          <div class="card mb-3 card-shadow">
+            <div class="card-body">
+              <h5 class="card-title">Bu Kitabı Okuyanlar</h5>
+              <ul id="currentBookProgressList" class="mb-0 small">
+                <!-- JS ile doldurulacak -->
+              </ul>
+            </div>
+          </div>
+
+          <!-- Belirli bir kitabı okuyan herkes -->
+          <div class="card mb-3 card-shadow">
+            <div class="card-body">
+              <h5 class="card-title">Bir Kitabı Kimler Okuyor?</h5>
+              <div class="row g-2 align-items-center mb-2">
+                <div class="col-12 col-md-8">
+                  <input id="searchBookTitle" class="form-control" placeholder="Kitap adı yaz">
+                </div>
+                <div class="col-12 col-md-4 d-grid">
+                  <button id="btnSearchBook" class="btn btn-outline-secondary">
+                    Ara
+                  </button>
+                </div>
+              </div>
+              <div id="bookReaders" class="small"></div>
+            </div>
+          </div>
+
+          <!-- GENEL ARAMA SONUÇLARI -->
+          <div class="card mb-3 card-shadow">
+            <div class="card-body">
+              <h5 class="card-title">Arama Sonuçları</h5>
+              <div id="globalSearchResults" class="small text-muted">
+                Henüz arama yapılmadı.
+              </div>
+            </div>
+          </div>
+
+          <!-- ÜYELERİN ÖNERİLERİ -->
+          <div class="card mb-3 card-shadow">
+            <div class="card-body">
+              <h5 class="card-title">Üyelerin Önerileri</h5>
+              <div id="homeUserRecommendations" class="small"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROFİL SAYFASI -->
+        <div id="view-profile" class="d-none">
+          <!-- Profil bilgileri kartı kaldırıldı; sadece kitap listeleri/profil fonksiyonları var -->
+
+          <!-- Kitap ekleme -->
+          <div class="card mb-3 card-shadow">
+            <div class="card-body">
+              <h5 class="card-title">Kitap Ekle / Listeme Ekle</h5>
+              <div class="row g-2">
+                <div class="col-12 mt-2">
+  <div class="form-check">
+    <input id="isCurrentClubBook" class="form-check-input" type="checkbox">
+    <label class="form-check-label" for="isCurrentClubBook">
+      Kulübün şu an okuduğu kitabı okuyorum
+    </label>
+  </div>
+</div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Kitap adı</label>
+                  <input id="bookTitle" class="form-control">
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Yazar</label>
+                  <input id="bookAuthor" class="form-control">
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Yayınevi</label>
+                  <input id="bookPublisher" class="form-control">
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Tür</label>
+                  <input id="bookGenre" class="form-control">
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Toplam sayfa (opsiyonel)</label>
+                  <input id="bookPages" type="number" class="form-control">
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Durum</label>
+                  <select id="bookStatus" class="form-select">
+                    <option value="reading">Şu anda okuyorum</option>
+                    <option value="finished">Bitirdim</option>
+                    <option value="planned">Okumayı düşünüyorum</option>
+                  </select>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Kişisel notlar (sadece sen görürsün)</label>
+                  <textarea id="bookNotes" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="col-12">
+                  <div class="form-check">
+                    <input id="isFavorite" class="form-check-input" type="checkbox">
+                    <label class="form-check-label" for="isFavorite">
+                      Favorilerime ekle
+                    </label>
+                  </div>
+                </div>
+                <div class="col-12 d-grid">
+                  <button id="btnAddBook" class="btn btn-primary mt-2">
+                    Listeye Ekle
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Benim listelerim -->
+          <div class="card mb-3 card-shadow">
+            <div class="card-body">
+              <h5 class="card-title">Şu anda okuduklarım</h5>
+              <div id="listReading"></div>
+            </div>
+          </div>
+
+          <div class="card mb-3 card-shadow">
+            <div class="card-body">
+              <h5 class="card-title">Bitirdiklerim</h5>
+              <div id="listFinished"></div>
+            </div>
+          </div>
+
+          <div class="card mb-3 card-shadow">
+            <div class="card-body">
+              <h5 class="card-title">Okumayı düşündüklerim</h5>
+              <div id="listPlanned"></div>
+            </div>
+          </div>
+
+          <div class="card mb-3 card-shadow">
+  <div class="card-body">
+    <h5 class="card-title">Filtre</h5>
+   
+    <!-- Arama alanı -->
+
+    <select id="favoritesFilter" class="form-select form-select-sm" style="max-width: 220px;">
+      <option value="all">Hepsi (varsayılan)</option>
+      <option value="fav">Sadece favorilerim</option>
+    </select>
+  </div>
+</div>
+
+
+
+          <!-- ÖNERİLERİM -->
+          <div class="card mb-3 card-shadow">
+            <div class="card-body">
+              <h5 class="card-title">Önerilerim</h5>
+              <p class="small text-muted mb-2">
+               
+              </p>
+              <div id="myRecommendationsList" class="small"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HAKKINDA SAYFASI -->
+        <div id="view-about" class="d-none">
+          <div class="card mb-3 card-shadow">
+            <div class="card-body">
+              <h4 class="card-title mb-2">Kulüp Hakkında</h4>
+              <p id="aboutIntroText" class="mb-1"></p>
+              <p class="mb-0 small text-muted">
+               
+              </p>
+            </div>
+          </div>
+
+          <!-- HAKKINDA İÇİN ARAMA -->
+          <div class="card mb-3 card-shadow">
+            <div class="card-body">
+              <h5 class="card-title">Kulüp İçinde Arama</h5>
+              <div class="row g-2 align-items-center mb-2">
+                <div class="col-12 col-md-8">
+                  <input id="aboutSearchInput" class="form-control" placeholder="Kitap, yazar, kullanıcı, tür...">
+                </div>
+                <div class="col-12 col-md-4 d-grid">
+                  <button id="btnAboutSearch" class="btn btn-outline-secondary">
+                    Ara
+                  </button>
+                </div>
+              </div>
+              <div id="aboutSearchResults" class="small"></div>
+            </div>
+          </div>
+
+          <div class="card mb-3 card-shadow">
+            <div class="card-body">
+              <h5 class="card-title">Geçmiş Kulüp Kitapları</h5>
+              <ul id="clubHistoryList" class="mb-0 small">
+                <!-- JS dolduracak -->
+              </ul>
+            </div>
+          </div>
+
+          <div class="card mb-3 card-shadow">
+            <div class="card-body">
+              <h5 class="card-title">Kulüp Üyeleri</h5>
+              <ul id="membersList" class="mb-0 small">
+                <!-- JS dolduracak -->
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADMIN PANELİ -->
+        <div id="view-admin" class="d-none">
+          <div class="card card-shadow mb-3">
+            <div class="card-body">
+              <h4 class="card-title">Yönetici Paneli</h4>
+              <p class="text-muted">Bu alan sadece yöneticilere görünür.</p>
+            </div>
+          </div>
+
+          <!-- KULÜBÜN ŞU ANKİ KİTABI (Admin düzenleme) -->
+       <!-- KULÜBÜN ŞU ANKİ KİTABI (Admin düzenleme) -->
+<div class="card card-shadow mb-3">
+  <div class="card-body">
+    <h5 class="card-title">Kulübün Şu Anki Kitabı (Düzenle)</h5>
+    <form id="adminCurrentBookForm" class="mt-2">
+      <div class="mb-2">
+        <label class="form-label">Kitap adı</label>
+        <input id="adminCurrentTitle" type="text" class="form-control form-control-sm">
+      </div>
+      <div class="mb-2">
+        <label class="form-label">Yazar</label>
+        <input id="adminCurrentAuthor" type="text" class="form-control form-control-sm">
+      </div>
+      <div class="mb-2">
+        <label class="form-label">Kapak URL</label>
+        <input id="adminCurrentCover" type="text" class="form-control form-control-sm">
+      </div>
+      <div class="mb-2">
+        <label class="form-label">Toplam Sayfa</label>
+        <input id="adminCurrentPages" type="number" class="form-control form-control-sm">
+      </div>
+      <div class="mb-2">
+        <label class="form-label">Basım Tarihi</label>
+        <input id="adminCurrentPublishDate" type="text" class="form-control form-control-sm" placeholder="Örn: 2023">
+      </div>
+        <div class="mb-2">
+    <label class="form-label">Tür</label>
+    <input id="adminCurrentGenre" type="text" class="form-control form-control-sm" placeholder="Örn: Roman, Klasik, Polisiye">
+  </div>
+
+      <div class="mb-2">
+        <label class="form-label">Açıklama / Bilgi</label>
+        <textarea id="adminCurrentDesc" class="form-control form-control-sm"></textarea>
+      </div>
+      <button type="button" id="btnSetCurrentBook" class="btn btn-sm btn-primary">
+        Kulüp Kitabını Kaydet
+      </button>
+    </form>
+
+    <hr>
+
+    <!-- AKTİF KULÜP KİTABI LİSTESİ -->
+    <h6 class="mt-3">Aktif Kulüp Kitabı</h6>
+    <ul id="adminCurrentBookList" class="small mb-0"></ul>
+  </div>
+</div>
+
+
+          <!-- ANA SAYFA METNİ DÜZENLE -->
+          <div class="card card-shadow mb-3">
+            <div class="card-body">
+              <h5 class="card-title">Ana Sayfa Metni Düzenle</h5>
+              <textarea id="adminHomeText" class="form-control" rows="3"></textarea>
+              <button id="btnSaveHomeText" class="btn btn-primary btn-sm mt-2">Kaydet</button>
+            </div>
+          </div>
+
+          <!-- HAKKINDA METNİ DÜZENLE -->
+          <div class="card card-shadow mb-3">
+            <div class="card-body">
+              <h5 class="card-title">Hakkında Metni Düzenle</h5>
+              <textarea id="adminAboutText" class="form-control" rows="3"></textarea>
+              <button id="btnSaveAboutText" class="btn btn-primary btn-sm mt-2">Kaydet</button>
+            </div>
+          </div>
+
+          <!-- KULÜP KİTABI GEÇMİŞE EKLE -->
+          <div class="card card-shadow mb-3">
+            <div class="card-body">
+              <h5 class="card-title">Kulüp Kitabını Geçmişe Ekle</h5>
+              <button id="btnAddToHistory" class="btn btn-success btn-sm">
+                Bu kitabı geçmişe ekle
+              </button>
+            </div>
+          </div>
+
+          <!-- GEÇMİŞ KULÜP KİTAPLARI YÖNETİMİ -->
+          <div class="card card-shadow mb-3">
+            <div class="card-body">
+              <h5 class="card-title">Geçmiş Kulüp Kitapları Yönetimi</h5>
+              <ul id="adminHistoryList" class="small mb-0"></ul>
+            </div>
+          </div>
+
+          <!-- KULLANICI YÖNETİMİ -->
+          <div class="card card-shadow mb-3">
+            <div class="card-body">
+              <h5 class="card-title">Kullanıcı Yönetimi</h5>
+              <ul id="adminUserList" class="small"></ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Uygulama JS -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
